@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CrewMeet — gdzie spotka się załoga</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+
+<!-- ====================== AUTH ====================== -->
+<section id="auth">
+  <div class="login-card">
+    <div class="brand">
+      <div class="logo">✈️</div>
+      <div>
+        <h1>CrewMeet</h1>
+        <div class="sub">Gdzie i kiedy spotka się załoga</div>
+      </div>
+    </div>
+
+    <div class="authtabs" id="authtabs">
+      <button data-auth="login" class="active">Logowanie</button>
+      <button data-auth="register">Rejestracja</button>
+    </div>
+
+    <!-- LOGIN -->
+    <form class="authform" id="loginForm" autocomplete="on">
+      <div><label class="fld">E-mail</label><input id="liEmail" type="email" placeholder="ty@example.com" autocomplete="username"></div>
+      <div><label class="fld">Hasło</label><input id="liPass" type="password" placeholder="••••••••" autocomplete="current-password"></div>
+      <button class="btn block" type="submit">Zaloguj się</button>
+    </form>
+
+    <!-- REGISTER -->
+    <form class="authform hidden" id="regForm" autocomplete="on">
+      <div><label class="fld">Imię i nazwisko</label><input id="rgName" placeholder="np. Jan Kowalski"></div>
+      <div><label class="fld">E-mail</label><input id="rgEmail" type="email" placeholder="ty@example.com" autocomplete="username"></div>
+      <div><label class="fld">Hasło (min. 6 znaków)</label><input id="rgPass" type="password" placeholder="wymyśl hasło" autocomplete="new-password"></div>
+      <button class="btn block" type="submit">Załóż konto</button>
+    </form>
+
+    <div class="msg" id="authMsg"></div>
+
+    <div class="hint">
+      Nowy użytkownik zakłada konto przez <b>Rejestrację</b> (e-mail + własne hasło).<br>
+      Konta są zapisywane w Supabase i widoczne we wszystkich wyliczeniach spotkań.
+      <div style="margin-top:10px">
+        <button class="btn sec sm" id="seedDemo">Utwórz konta demo (Jessica + Julia)</button>
+        <div class="msg" id="seedMsg" style="margin-top:6px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== APP ====================== -->
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="brand"><div class="logo" style="width:32px;height:32px;border-radius:9px;font-size:16px">✈️</div><h1>CrewMeet</h1></div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="profile" class="active">Profil</button>
+      <button data-tab="roster">Grafik</button>
+      <button data-tab="meet">Spotkania</button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="whoami">
+      <span id="whoEmail"></span>
+      <div class="avatar" id="whoAv">?</div>
+      <button class="btn ghost sm" id="logout">Wyloguj</button>
+    </div>
+  </header>
+
+  <!-- PROFILE -->
+  <div class="page" id="page-profile">
+    <h2 class="title">Profil</h2>
+    <p class="lead">Ustaw swoją bazę domową. W dni wolne, rezerwę i standby przyjmujemy domyślnie, że jesteś w mieście swojej bazy — to wpływa na wykrywanie spotkań.</p>
+    <div class="grid2">
+      <div class="card">
+        <h3>Dane konta</h3>
+        <div style="display:flex;gap:14px;align-items:center;margin-bottom:16px">
+          <div class="avatar" id="pAv" style="width:54px;height:54px;font-size:22px">?</div>
+          <div>
+            <div id="pName" style="font-size:18px;font-weight:700"></div>
+            <div id="pEmailTxt" style="font-size:13px;color:var(--muted)"></div>
+          </div>
+        </div>
+        <label class="fld">Imię i nazwisko</label>
+        <input id="pName2" placeholder="Twoje imię i nazwisko">
+      </div>
+      <div class="card">
+        <h3>Baza domowa</h3>
+        <label class="fld">Miasto bazy</label>
+        <select id="pBase"></select>
+        <div class="note">Po zmianie bazy dni wolne będą liczone w nowym mieście.</div>
+        <div style="margin-top:14px;display:flex;gap:10px;align-items:center">
+          <button class="btn" id="pSave">Zapisz profil</button>
+          <span id="pSaved" class="badge hidden">Zapisano ✓</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROSTER -->
+  <div class="page hidden" id="page-roster">
+    <h2 class="title">Grafik</h2>
+    <p class="lead">Wgraj miesięczny grafik w PDF (format Sky24 / Enter Air) — aplikacja spróbuje sama odczytać loty. Możesz je poprawić w tabeli i zapisać. Grafik trafia do Supabase i jest brany pod uwagę przy wykrywaniu spotkań.</p>
+
+    <div class="card">
+      <div class="toolbar">
+        <div class="fldwrap">
+          <label class="fld">Miesiąc</label>
+          <input id="rMonth" type="month" value="2026-07" style="width:160px">
+        </div>
+        <div class="spacer"></div>
+        <button class="btn sec sm" id="addRow">+ Wiersz</button>
+        <button class="btn sec sm" id="reparse">Wczytaj z PDF…</button>
+        <button class="btn sm" id="rSave">Zapisz grafik</button>
+        <span id="rSaved" class="badge hidden">Zapisano ✓</span>
+      </div>
+      <input type="file" id="pdfInput" accept="application/pdf" class="hidden">
+      <div class="drop" id="drop">
+        📄 Przeciągnij tutaj plik PDF z grafikiem albo <u>kliknij, aby wybrać</u>
+        <div class="note" id="parseStatus"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <h3 style="margin:0">Tabela lotów <span id="rCount" style="color:var(--muted);font-weight:500"></span></h3>
+        <button class="btn ghost sm" id="togglePrev">Podgląd grafiku</button>
+      </div>
+      <div class="tbl-wrap">
+        <table class="roster" id="rosterTbl">
+          <thead><tr>
+            <th>Data</th><th>Typ</th><th>Lot / opis</th>
+            <th>Wylot</th><th>Godz.</th><th>Przylot</th><th>Godz.</th><th></th>
+          </tr></thead>
+          <tbody id="rosterBody"></tbody>
+        </table>
+      </div>
+      <div class="note">Loty przez północ: jeśli godzina przylotu jest wcześniejsza niż wylotu, przylot liczony jest następnego dnia.</div>
+    </div>
+
+    <div class="card hidden" id="prevCard">
+      <h3>Podgląd grafiku</h3>
+      <div id="prevHtml"></div>
+    </div>
+  </div>
+
+  <!-- MEET -->
+  <div class="page hidden" id="page-meet">
+    <h2 class="title">Spotkania załogi</h2>
+    <p class="lead">Porównujemy lokalizacje osób w czasie na podstawie danych z Supabase. „Spotkanie” = obie osoby w tym samym mieście, a okno wspólnego pobytu na ziemi jest dłuższe niż próg (domyślnie 1 godzina).</p>
+
+    <div class="controls">
+      <div class="fldwrap"><label class="fld">Tryb</label>
+        <div class="seg" id="meetMode">
+          <button data-mode="pair" class="active">Para A ↔ B</button>
+          <button data-mode="all">Ja ↔ wszyscy</button>
+        </div>
+      </div>
+      <div class="fldwrap"><label class="fld">Miesiąc</label><input id="mMonth" type="month" value="2026-07" style="width:150px"></div>
+      <div class="fldwrap" id="wrapA"><label class="fld">Osoba A</label><select id="mA"></select></div>
+      <div class="fldwrap" id="wrapB"><label class="fld">Osoba B</label><select id="mB"></select></div>
+      <div class="fldwrap">
+        <label class="fld">Min. czas spotkania: <span id="thrLbl">60</span> min</label>
+        <div class="slider"><span style="font-size:11px;color:var(--muted2)">15</span>
+          <input type="range" id="thr" min="15" max="240" step="15" value="60">
+          <span style="font-size:11px;color:var(--muted2)">4h</span></div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn" id="recalc">Przelicz</button>
+    </div>
+
+    <div id="loadMsg" class="msg" style="margin-bottom:10px"></div>
+
+    <!-- PAIR VIEW -->
+    <div id="pairView">
+      <div class="stat" id="mStat"></div>
+      <div class="card">
+        <h3>Wykryte spotkania</h3>
+        <div id="meetList"></div>
+      </div>
+      <div class="card">
+        <h3>Oś czasu lokalizacji <span style="color:var(--muted);font-weight:500;font-size:12px">— każdy pasek to pobyt w danym mieście</span></h3>
+        <div class="tl-wrap"><div id="timeline"></div></div>
+        <div class="tl-legend" id="tlLegend"></div>
+      </div>
+      <div class="card">
+        <h3>Kalendarz wspólnych miast</h3>
+        <div class="calx"><table class="cal" id="calTbl"></table></div>
+        <div class="tl-legend" style="margin-top:10px">
+          <span class="lg"><span class="sw" style="background:rgba(39,211,162,.5)"></span> spotkanie (★)</span>
+          <span class="lg"><span class="sw" style="background:rgba(255,181,71,.5)"></span> to samo miasto, krótko</span>
+          <span class="lg"><span class="sw" style="box-shadow:inset 0 0 0 2px var(--good);background:transparent"></span> wspólne miasto w danym dniu</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALL VIEW -->
+    <div id="allView" class="hidden">
+      <div class="card">
+        <h3 id="allTitle">Twoje spotkania ze wszystkimi</h3>
+        <div class="ov" id="allList"></div>
+        <div class="note">Kliknij osobę, aby zobaczyć szczegóły (przełączy na widok pary).</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">CrewMeet · dane w Supabase · spotkania liczone z grafików wszystkich użytkowników</div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
