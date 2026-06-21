@@ -45,15 +45,6 @@
     </form>
 
     <div class="msg" id="authMsg"></div>
-
-    <div class="hint">
-      Nowy użytkownik zakłada konto przez <b>Rejestrację</b> (e-mail + własne hasło).<br>
-      Konta są zapisywane w Supabase i widoczne we wszystkich wyliczeniach spotkań.
-      <div style="margin-top:10px">
-        <button class="btn sec sm" id="seedDemo">Utwórz konta demo (Jessica + Julia)</button>
-        <div class="msg" id="seedMsg" style="margin-top:6px"></div>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -62,9 +53,9 @@
   <header class="top">
     <div class="brand"><div class="logo" style="width:32px;height:32px;border-radius:9px;font-size:16px">✈️</div><h1>CrewMeet</h1></div>
     <nav class="tabs" id="tabs">
-      <button data-tab="profile" class="active">Profil</button>
+      <button data-tab="profile">Profil</button>
       <button data-tab="roster">Grafik</button>
-      <button data-tab="meet">Spotkania</button>
+      <button data-tab="meet" class="active">Spotkania</button>
     </nav>
     <div class="spacer"></div>
     <div class="whoami">
@@ -75,7 +66,7 @@
   </header>
 
   <!-- PROFILE -->
-  <div class="page" id="page-profile">
+  <div class="page hidden" id="page-profile">
     <h2 class="title">Profil</h2>
     <p class="lead">Ustaw swoją bazę domową. W dni wolne, rezerwę i standby przyjmujemy domyślnie, że jesteś w mieście swojej bazy — to wpływa na wykrywanie spotkań.</p>
     <div class="grid2">
@@ -152,7 +143,7 @@
   </div>
 
   <!-- MEET -->
-  <div class="page hidden" id="page-meet">
+  <div class="page" id="page-meet">
     <h2 class="title">Spotkania załogi</h2>
     <p class="lead">Porównujemy lokalizacje osób w czasie na podstawie danych z Supabase. „Spotkanie” = obie osoby w tym samym mieście, a okno wspólnego pobytu na ziemi jest dłuższe niż próg (domyślnie 1 godzina).</p>
 
@@ -186,13 +177,24 @@
         <div id="meetList"></div>
       </div>
       <div class="card">
-        <h3>Oś czasu lokalizacji <span style="color:var(--muted);font-weight:500;font-size:12px">— każdy pasek to pobyt w danym mieście</span></h3>
+        <div class="tl-head">
+          <h3 style="margin:0">Oś czasu lokalizacji <span style="color:var(--muted);font-weight:500;font-size:12px">— każdy pasek to pobyt w danym mieście</span></h3>
+          <div class="tl-zoom">
+            <span class="tlz-lbl">Skala</span>
+            <button class="btn ghost sm" id="tlOut" title="Zmniejsz" aria-label="Zmniejsz">−</button>
+            <input type="range" id="tlZoom" min="8" max="90" step="2" value="34" aria-label="Skala osi czasu">
+            <button class="btn ghost sm" id="tlIn" title="Powiększ" aria-label="Powiększ">+</button>
+            <button class="btn ghost sm" id="tlFit" title="Dopasuj do ekranu">Dopasuj</button>
+          </div>
+        </div>
         <div class="tl-wrap"><div id="timeline"></div></div>
+        <div class="scrollhint">↔ przewiń w bok, aby zobaczyć cały miesiąc</div>
         <div class="tl-legend" id="tlLegend"></div>
       </div>
       <div class="card">
         <h3>Kalendarz wspólnych miast</h3>
         <div class="calx"><table class="cal" id="calTbl"></table></div>
+        <div class="scrollhint">↔ przewiń w bok, aby zobaczyć wszystkie dni</div>
         <div class="tl-legend" style="margin-top:10px">
           <span class="lg"><span class="sw" style="background:rgba(39,211,162,.5)"></span> spotkanie (★)</span>
           <span class="lg"><span class="sw" style="background:rgba(255,181,71,.5)"></span> to samo miasto, krótko</span>

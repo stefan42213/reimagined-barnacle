@@ -96,116 +96,6 @@ function findMeetings(staysA, staysB, thresholdMs){
 }
 function cityAt(stays, ms){ for(const s of stays) if(ms>=s.start && ms<s.end) return s.city; return null; }
 
-/* ---------- DANE DEMO (z dwóch PDF, lipiec 2026) ---------- */
-const DEMO_PASS = "crewmeet123";
-const DEMO = [
-  { email:"jessica.demo@crewmeet.app", name:"Stargecka Jessica", base:"POZ", month:"2026-07", rows:[
-    ["2026-07-01","flight","ENT7043","POZ","09:00","AYT","12:00"],
-    ["2026-07-01","flight","ENT1206","AYT","12:45","GDN","16:05"],
-    ["2026-07-02","flight","ENT4089","GDN","07:35","NBE","10:50"],
-    ["2026-07-02","flight","ENT1034","NBE","11:35","GDN","14:40"],
-    ["2026-07-02","bus","FARE (BUS)","GDN","16:10","POZ","19:40"],
-    ["2026-07-03","reserve","Rezerwa","POZ","02:00","POZ","22:00"],
-    ["2026-07-04","off","Dzień wolny","POZ","","POZ",""],
-    ["2026-07-05","flight","ENT7557","POZ","16:10","AYT","19:10"],
-    ["2026-07-05","flight","ENT1054","AYT","20:05","GDN","23:25"],
-    ["2026-07-05","bus","FARE (BUS)","GDN","23:55","BZG","01:55"],
-    ["2026-07-06","flight","ENT4005","BZG","17:05","AYT","20:20"],
-    ["2026-07-06","flight","ENT4614","AYT","21:05","KTW","23:55"],
-    ["2026-07-07","rest","Odpoczynek (nocleg KTW)","KTW","","KTW",""],
-    ["2026-07-08","flight","ENT7927","KTW","02:15","AYT","04:55"],
-    ["2026-07-08","flight","ENT7056","AYT","05:55","WAW","08:50"],
-    ["2026-07-08","bus","FARE (BUS)","WAW","09:20","POZ","12:50"],
-    ["2026-07-09","flight","ENT5217","POZ","09:00","TIA","11:00"],
-    ["2026-07-09","flight","ENT5216","TIA","12:00","WRO","14:00"],
-    ["2026-07-10","flight","ENT4985","WRO","02:40","BOJ","04:45"],
-    ["2026-07-10","flight","ENT4984","BOJ","05:45","POZ","07:50"],
-    ["2026-07-11","off","Dzień wolny","POZ","","POZ",""],
-    ["2026-07-12","reserve","Rezerwa","POZ","02:00","POZ","22:00"],
-    ["2026-07-13","reserve","Rezerwa","POZ","02:00","POZ","22:00"],
-    ["2026-07-14","flight","ENT5009","POZ","05:00","LPA","10:25"],
-    ["2026-07-14","flight","ENT5010","LPA","11:10","POZ","16:15"],
-    ["2026-07-15","reserve","Rezerwa","POZ","02:00","POZ","22:00"],
-    ["2026-07-16","flight","ENT4501","POZ","00:05","NBE","03:00"],
-    ["2026-07-16","flight","ENT4090","NBE","03:45","GDN","06:50"],
-    ["2026-07-17","flight","ENT7115","GDN","08:10","RHO","11:15"],
-    ["2026-07-17","flight","ENT7050","RHO","12:15","POZ","15:20"],
-    ["2026-07-18","off","Dzień wolny","POZ","","POZ",""],
-    ["2026-07-19","off","Dzień wolny","POZ","","POZ",""],
-    ["2026-07-20","flight","ENT7333","POZ","16:05","HRG","20:30"],
-    ["2026-07-20","flight","ENT7332","HRG","21:30","KTW","02:00"],
-    ["2026-07-21","bus","FARE (BUS)","KTW","02:30","WRO","04:30"],
-    ["2026-07-22","flight","ENT5165","WRO","04:25","AYT","07:20"],
-    ["2026-07-22","flight","ENT7502","AYT","08:15","SZZ","11:45"],
-    ["2026-07-22","bus","FARE (BUS)","SZZ","12:15","POZ","15:15"],
-    ["2026-07-23","off","OFF on request","POZ","","POZ",""],
-    ["2026-07-24","off","OFF on request","POZ","","POZ",""],
-    ["2026-07-25","off","OFF on request","POZ","","POZ",""],
-    ["2026-07-26","off","OFF on request","POZ","","POZ",""],
-    ["2026-07-27","reserve","Rezerwa","POZ","02:00","POZ","22:00"],
-    ["2026-07-28","reserve","Rezerwa","POZ","02:00","POZ","22:00"],
-    ["2026-07-29","flight","ENT4101","POZ","00:30","AYT","03:30"],
-    ["2026-07-29","flight","ENT4164","AYT","04:15","BZG","07:40"],
-    ["2026-07-29","bus","FARE (BUS)","BZG","08:10","WRO","11:30"],
-    ["2026-07-30","flight","ENT5215","WRO","03:00","TIA","05:00"],
-    ["2026-07-30","flight","ENT5218","TIA","05:50","POZ","08:05"],
-    ["2026-07-31","reserve","Rezerwa","POZ","02:00","POZ","22:00"]
-  ]},
-  { email:"julia.demo@crewmeet.app", name:"Sołtysik Julia", base:"WRO", month:"2026-07", rows:[
-    ["2026-07-01","off","Dzień wolny","WRO","","WRO",""],
-    ["2026-07-02","off","Dzień wolny","WRO","","WRO",""],
-    ["2026-07-03","reserve","Rezerwa","WRO","02:00","WRO","22:00"],
-    ["2026-07-04","reserve","Rezerwa","WRO","02:00","WRO","22:00"],
-    ["2026-07-05","off","Wolna niedziela","WRO","","WRO",""],
-    ["2026-07-06","off","Dzień wolny","WRO","","WRO",""],
-    ["2026-07-07","reserve","Rezerwa","WRO","02:00","WRO","22:00"],
-    ["2026-07-08","flight","ENT7071","WRO","04:10","PMI","06:50"],
-    ["2026-07-08","flight","ENT7072","PMI","07:55","WRO","10:35"],
-    ["2026-07-09","flight","ENT4103","WRO","01:50","HRG","06:00"],
-    ["2026-07-09","flight","ENT4442","HRG","07:00","KTW","11:25"],
-    ["2026-07-09","bus","FARE (BUS)","KTW","11:55","RZE","14:55"],
-    ["2026-07-10","flight","ENT5547","RZE","11:30","RHO","14:05"],
-    ["2026-07-10","flight","ENT7274","RHO","15:05","WRO","17:55"],
-    ["2026-07-11","flight","ENT5747","WRO","07:45","RMF","12:15"],
-    ["2026-07-11","flight","ENT5744","RMF","13:15","POZ","18:10"],
-    ["2026-07-11","bus","FARE (BUS)","POZ","18:40","IEG","20:10"],
-    ["2026-07-12","flight","ENT4179","IEG","11:45","RMF","16:20"],
-    ["2026-07-12","flight","ENT4178","RMF","17:20","KTW","21:55"],
-    ["2026-07-12","bus","FARE (BUS)","KTW","22:25","WRO","00:25"],
-    ["2026-07-13","reserve","Rezerwa","WRO","02:00","WRO","22:00"],
-    ["2026-07-14","off","Dzień wolny","WRO","","WRO",""],
-    ["2026-07-15","off","Dzień wolny","WRO","","WRO",""],
-    ["2026-07-16","off","Dzień wolny","WRO","","WRO",""],
-    ["2026-07-17","off","Dzień wolny","WRO","","WRO",""],
-    ["2026-07-18","flight","ENT5747","WRO","07:45","RMF","12:15"],
-    ["2026-07-18","flight","ENT5744","RMF","13:15","POZ","18:10"],
-    ["2026-07-18","bus","FARE (BUS)","POZ","18:40","IEG","20:10"],
-    ["2026-07-19","flight","ENT4179","IEG","11:45","RMF","16:20"],
-    ["2026-07-19","flight","ENT4178","RMF","17:20","KTW","21:55"],
-    ["2026-07-19","bus","FARE (BUS)","KTW","22:25","WRO","00:25"],
-    ["2026-07-20","reserve","Rezerwa","WRO","02:00","WRO","22:00"],
-    ["2026-07-21","flight","ENT4337","WRO","00:05","ADB","02:35"],
-    ["2026-07-21","flight","ENT4106","ADB","03:25","RZE","06:05"],
-    ["2026-07-21","flight","ENT4105","RZE","17:40","ADB","20:10"],
-    ["2026-07-21","flight","ENT4338","ADB","20:55","WRO","23:45"],
-    ["2026-07-22","reserve","Rezerwa","WRO","02:00","WRO","22:00"],
-    ["2026-07-23","off","Dzień wolny","WRO","","WRO",""],
-    ["2026-07-24","off","Dzień wolny","WRO","","WRO",""],
-    ["2026-07-25","standby","Tel. standby","WRO","10:00","WRO","22:00"],
-    ["2026-07-26","flight","ENT5237","WRO","16:35","PMO","18:55"],
-    ["2026-07-26","flight","ENT5238","PMO","20:05","WRO","22:25"],
-    ["2026-07-27","flight","ENT5333","WRO","13:50","FUE","19:00"],
-    ["2026-07-27","flight","ENT5334","FUE","19:50","WRO","00:40"],
-    ["2026-07-28","reserve","Rezerwa","WRO","02:00","WRO","22:00"],
-    ["2026-07-29","reserve","Rezerwa","WRO","02:00","WRO","22:00"],
-    ["2026-07-30","flight","ENT4103","WRO","01:50","HRG","06:00"],
-    ["2026-07-30","flight","ENT4442","HRG","07:00","KTW","11:25"],
-    ["2026-07-30","bus","FARE (BUS)","KTW","11:40","RZE","14:40"],
-    ["2026-07-31","flight","ENT5547","RZE","11:30","RHO","14:05"],
-    ["2026-07-31","flight","ENT7274","RHO","15:05","WRO","17:55"]
-  ]}
-];
-
 /* =====================================================================
    UI helpers / stan
    ===================================================================== */
@@ -220,7 +110,6 @@ let ROWS = [];            // wiersze grafiku bieżącego miesiąca
 let MEET_MONTH = "2026-07";
 let PEOPLE = [];          // wszyscy użytkownicy (na potrzeby spotkań)
 let MEET_MODE = "pair";
-let SEEDING = false;
 let ENTERED = false;
 
 /* =====================================================================
@@ -262,33 +151,6 @@ $("#regForm").addEventListener("submit", async e=>{
 
 $("#logout").addEventListener("click", async ()=>{ await sb.auth.signOut(); });
 
-$("#seedDemo").addEventListener("click", seedDemo);
-async function seedDemo(){
-  const btn=$("#seedDemo");
-  SEEDING=true; btn.disabled=true;
-  setMsg("#seedMsg",'<span class="spin"></span> Tworzę konta demo…');
-  try{
-    for(const d of DEMO){
-      let res=await sb.auth.signUp({email:d.email, password:DEMO_PASS});
-      if(res.error && /(registered|exists)/i.test(res.error.message)){
-        res=await sb.auth.signInWithPassword({email:d.email, password:DEMO_PASS});
-      }
-      if(res.error) throw new Error(d.email+": "+res.error.message);
-      const uid=res.data.user.id;
-      const e1=await sb.from("profiles").upsert({id:uid, email:d.email, full_name:d.name, base:d.base});
-      if(e1.error) throw new Error("profiles: "+e1.error.message);
-      const e2=await sb.from("schedules").upsert({user_id:uid, month:d.month, rows:d.rows});
-      if(e2.error) throw new Error("schedules: "+e2.error.message);
-    }
-    await sb.auth.signOut();
-    setMsg("#seedMsg","Gotowe ✓ Zaloguj się: <b>jessica.demo@crewmeet.app</b> lub <b>julia.demo@crewmeet.app</b> (hasło <b>crewmeet123</b>).","ok");
-  }catch(err){
-    setMsg("#seedMsg","Błąd: "+err.message+". Upewnij się, że w Supabase wykonano SQL i wyłączono potwierdzanie e-mail.","err");
-  }finally{
-    SEEDING=false; btn.disabled=false; showAuth();
-  }
-}
-
 function tlErr(m){
   if(/Invalid login/i.test(m)) return "Błędny e-mail lub hasło.";
   if(/Email not confirmed/i.test(m)) return "E-mail niepotwierdzony. Wyłącz potwierdzanie w Supabase albo potwierdź link z maila.";
@@ -299,12 +161,11 @@ function setMsg(sel, html, cls){ const el=$(sel); el.innerHTML=html||""; el.clas
 
 /* ---------- reakcja na zmianę sesji ---------- */
 sb.auth.onAuthStateChange((_event, session)=>{
-  if(SEEDING) return;
   if(session && session.user) enterApp(session);
   else showAuth();
 });
 sb.auth.getSession().then(({data})=>{
-  if(data.session && !SEEDING) enterApp(data.session);
+  if(data.session) enterApp(data.session);
   else showAuth();
 });
 
@@ -327,7 +188,7 @@ async function enterApp(session){
   renderProfile();
   MONTH=$("#rMonth").value||"2026-07";
   await loadRoster();
-  if(!ENTERED){ switchTab("profile"); ENTERED=true; }
+  if(!ENTERED){ switchTab("meet"); ENTERED=true; }
 }
 
 async function loadProfile(){
@@ -595,11 +456,80 @@ function parseRoster(text){
    SPOTKANIA
    ===================================================================== */
 $("#mMonth").addEventListener("change",()=>{ MEET_MONTH=$("#mMonth").value; refreshMeet(); });
-$("#thr").addEventListener("input",()=>$("#thrLbl").textContent=$("#thr").value);
-$("#thr").addEventListener("change",renderMeet);
+let STAT_ANIM=true, liveRaf=0;
+$("#thr").addEventListener("input",()=>{
+  $("#thrLbl").textContent=$("#thr").value;
+  if(liveRaf) cancelAnimationFrame(liveRaf);
+  liveRaf=requestAnimationFrame(()=>{ liveRaf=0; STAT_ANIM=false; renderMeet(); STAT_ANIM=true; });
+});
+$("#thr").addEventListener("change",()=>{          // po puszczeniu — z animacją liczb
+  if(liveRaf){ cancelAnimationFrame(liveRaf); liveRaf=0; }
+  renderMeet();
+});
 $("#recalc").addEventListener("click",refreshMeet);
 $("#mA").addEventListener("change",renderMeet);
 $("#mB").addEventListener("change",renderMeet);
+
+/* klik w kartę spotkania -> podświetl pasek na osi czasu i przewiń do niej */
+$("#meetList").addEventListener("click",e=>{
+  const card=e.target.closest(".meet-card"); if(!card) return;
+  selectMeetCard(card);
+  if(card.dataset.mi!=null) pulseBand(+card.dataset.mi);
+  const tlCard=$("#timeline").closest(".card");
+  if(tlCard) tlCard.scrollIntoView({behavior:"smooth",block:"center"});
+});
+/* klik w pasek spotkania na osi czasu -> przewiń do jego karty */
+$("#timeline").addEventListener("click",e=>{
+  const band=e.target.closest(".tl-band"); if(!band) return;
+  const card=$(`#meetList .meet-card[data-mi="${band.dataset.mi}"]`);
+  if(!card) return;
+  selectMeetCard(card);
+  card.scrollIntoView({behavior:"smooth",block:"center"});
+  card.classList.remove("pulse"); void card.offsetWidth; card.classList.add("pulse");
+});
+
+/* oś czasu — regulacja skali (zoom) */
+let TL_PXDAY=34, LAST_TL=null;
+function redrawTimeline(){ if(LAST_TL) renderTimeline(LAST_TL.a,LAST_TL.b,LAST_TL.sa,LAST_TL.sb_,LAST_TL.meetings); }
+function setZoom(v){ v=Math.max(8,Math.min(90,Math.round(v))); TL_PXDAY=v; $("#tlZoom").value=v; redrawTimeline(); }
+$("#tlZoom").addEventListener("input",()=>{ TL_PXDAY=+$("#tlZoom").value; redrawTimeline(); });
+$("#tlIn").addEventListener("click",()=>setZoom(TL_PXDAY+8));
+$("#tlOut").addEventListener("click",()=>setZoom(TL_PXDAY-8));
+$("#tlFit").addEventListener("click",()=>{
+  const wrap=$("#timeline").closest(".tl-wrap"); if(!wrap) return;
+  const {start,end}=monthBounds(MEET_MONTH); const days=Math.round((end-start)/DAY)||1;
+  const padL=80,padR=14, avail=wrap.clientWidth-12;
+  setZoom((avail-padL-padR)/days);
+});
+
+function selectMeetCard(card){
+  $$("#meetList .meet-card.sel").forEach(c=>c.classList.remove("sel"));
+  card.classList.add("sel");
+}
+function pulseBand(mi){
+  const band=document.querySelector(`#timeline .tl-band[data-mi="${mi}"]`);
+  if(!band) return;
+  band.classList.remove("on"); void band.getBBox(); band.classList.add("on");
+  const wrap=$("#timeline").closest(".tl-wrap"), svg=$("#timeline").querySelector("svg");
+  if(wrap && svg){
+    const vbW=(svg.viewBox&&svg.viewBox.baseVal&&svg.viewBox.baseVal.width)||svg.getBBox().width||1;
+    const scale=svg.getBoundingClientRect().width/vbW;
+    const cx=(parseFloat(band.getAttribute("x"))+parseFloat(band.getAttribute("width"))/2)*scale;
+    wrap.scrollTo({left:Math.max(0,cx-wrap.clientWidth/2),behavior:"smooth"});
+  }
+}
+function animateCounts(scope){
+  scope.querySelectorAll("[data-count]").forEach(el=>{
+    const target=+el.dataset.count;
+    if(!STAT_ANIM || !isFinite(target)){ el.textContent=isFinite(target)?target:el.dataset.count; return; }
+    const dur=650, t0=performance.now();
+    (function step(now){
+      const p=Math.min(1,(now-t0)/dur);
+      el.textContent=Math.round(target*(1-Math.pow(1-p,3)));
+      if(p<1) requestAnimationFrame(step);
+    })(t0);
+  });
+}
 $$("#meetMode button").forEach(b=>b.addEventListener("click",()=>{
   MEET_MODE=b.dataset.mode;
   $$("#meetMode button").forEach(x=>x.classList.toggle("active",x===b));
@@ -628,7 +558,7 @@ async function refreshMeet(){
   // pokaż też bieżące (także niezapisane) edycje mojego grafiku, gdy miesiąc się zgadza
   if(MEET_MONTH===MONTH){ const meP=PEOPLE.find(p=>p.id===ME.id); if(meP){ meP.rows=ROWS; meP.base=ME.base; meP.name=ME.name; } }
   fillPeopleSelectors();
-  setMsg("#loadMsg", PEOPLE.length<2 ? "W bazie jest mniej niż 2 osoby — dodaj kolejne konta (lub utwórz demo), żeby wykrywać spotkania." : `Wczytano ${PEOPLE.length} osób.`, PEOPLE.length<2?"err":"ok");
+  setMsg("#loadMsg", PEOPLE.length<2 ? "W bazie jest mniej niż 2 osoby — dodaj kolejne konta, żeby wykrywać spotkania." : `Wczytano ${PEOPLE.length} osób.`, PEOPLE.length<2?"err":"ok");
   renderMeet();
 }
 function fillPeopleSelectors(){
@@ -662,16 +592,18 @@ function renderPair(){
   const sa=buildStays(a.rows,a.base,MEET_MONTH), sb_=buildStays(b.rows,b.base,MEET_MONTH);
   const {meetings,near}=(a.id===b.id)?{meetings:[],near:[]}:findMeetings(sa,sb_,thr);
   const totalMin=meetings.reduce((s,m)=>s+m.dur,0);
+  const citiesCount=new Set(meetings.map(m=>m.city)).size;
   $("#mStat").innerHTML=`
-    <div class="s"><div class="n">${meetings.length}</div><div class="l">spotkań (> ${$("#thr").value} min)</div></div>
-    <div class="s"><div class="n">${new Set(meetings.map(m=>m.city)).size}</div><div class="l">wspólnych miast</div></div>
+    <div class="s"><div class="n" data-count="${meetings.length}">0</div><div class="l">spotkań (> ${$("#thr").value} min)</div></div>
+    <div class="s"><div class="n" data-count="${citiesCount}">0</div><div class="l">wspólnych miast</div></div>
     <div class="s"><div class="n">${fmtDur(totalMin)}</div><div class="l">łącznie razem</div></div>
-    <div class="s"><div class="n">${near.length}</div><div class="l">muśnięć (poniżej progu)</div></div>`;
+    <div class="s"><div class="n" data-count="${near.length}">0</div><div class="l">muśnięć (poniżej progu)</div></div>`;
+  animateCounts($("#mStat"));
   const host=$("#meetList");
   if(a.id===b.id) host.innerHTML=`<div class="empty">Wybierz dwie różne osoby.</div>`;
   else if(!meetings.length && !near.length) host.innerHTML=`<div class="empty">Brak wspólnych miast w tym miesiącu. 🤷</div>`;
   else{
-    let h=""; meetings.forEach(m=>h+=meetCard(m,a,b,false));
+    let h=""; meetings.forEach((m,i)=>h+=meetCard(m,a,b,false,i));
     if(near.length){ h+=`<div style="margin:18px 2px 12px;color:var(--hold);font:600 13px var(--font)">Muśnięcia — to samo miasto, ale krócej niż próg:</div>`; near.forEach(m=>h+=meetCard(m,a,b,true)); }
     host.innerHTML=h;
   }
@@ -679,9 +611,10 @@ function renderPair(){
   renderCalendar(a,b,sa,sb_,meetings,near);
 }
 
-function meetCard(m, a, b, isNear){
+function meetCard(m, a, b, isNear, idx){
   const col=colorFor(m.city);
-  return `<div class="meet-card ${isNear?'nearmiss':''}">
+  const attr=isNear?'data-near="1"':`data-mi="${idx}"`;
+  return `<div class="meet-card ${isNear?'nearmiss':''}" ${attr}>
     <div class="city"><div class="code" style="background:${col}">${m.city}</div><div class="nm">${cityOf(m.city)}</div></div>
     <div class="body">
       <div class="when"><span>${fmtDayMon(m.start)} → ${fmtDayMon(m.end)}</span><span>${fmtHM(m.start)}–${fmtHM(m.end)}</span></div>
@@ -691,14 +624,17 @@ function meetCard(m, a, b, isNear){
 }
 
 function renderTimeline(a,b,sa,sb_,meetings){
+  LAST_TL={a,b,sa,sb_,meetings};
   const {start,end}=monthBounds(MEET_MONTH); const dur=end-start;
-  const W=Math.max(900,(dur/DAY)*34), padL=80, padR=14, rowH=46, gap=18, topPad=26;
+  const padL=80, padR=14, rowH=46, gap=18, topPad=26;
+  const days=Math.round(dur/DAY);
+  const W=Math.round(padL+padR+days*TL_PXDAY);
   const H=topPad+rowH*2+gap+24; const x=ms=>padL+((ms-start)/dur)*(W-padL-padR);
   let svg=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="font-family:inherit">`;
-  const days=Math.round(dur/DAY);
+  const lblStep = TL_PXDAY>=26?1 : TL_PXDAY>=16?2 : TL_PXDAY>=11?3 : 5;
   for(let d=0;d<=days;d++){ const xx=x(start+d*DAY);
     svg+=`<line x1="${xx}" y1="${topPad-6}" x2="${xx}" y2="${H-18}" style="stroke:oklch(0.32 0.03 255 / 0.4)" stroke-width="1"/>`;
-    if(d<days && d%2===0) svg+=`<text x="${xx+2}" y="${H-6}" style="fill:oklch(0.5 0.02 250)" font-size="10">${d+1}</text>`;
+    if(d<days && d%lblStep===0) svg+=`<text x="${xx+2}" y="${H-6}" style="fill:oklch(0.5 0.02 250)" font-size="10">${d+1}</text>`;
   }
   const tracks=[{p:a,s:sa,y:topPad},{p:b,s:sb_,y:topPad+rowH+gap}];
   for(const t of tracks){
@@ -709,10 +645,10 @@ function renderTimeline(a,b,sa,sb_,meetings){
       if(w>26) svg+=`<text x="${x1+5}" y="${t.y+rowH/2+4}" style="fill:oklch(0.16 0.02 255)" font-size="10" font-weight="800" font-family="'JetBrains Mono',monospace">${s.city}</text>`;
     }
   }
-  for(const m of meetings){ const x1=x(m.start),x2=x(m.end),w=Math.max(3,x2-x1);
-    svg+=`<rect x="${x1}" y="${topPad-4}" width="${w}" height="${rowH*2+gap+8}" rx="5" style="fill:oklch(0.78 0.12 165 / 0.16);stroke:oklch(0.78 0.12 165 / 0.55)" stroke-width="1"/>`;
-    svg+=`<text x="${x1+w/2}" y="${topPad-8}" style="fill:oklch(0.86 0.1 165)" font-size="11" font-weight="800" text-anchor="middle">★ ${m.city}</text>`;
-  }
+  meetings.forEach((m,i)=>{ const x1=x(m.start),x2=x(m.end),w=Math.max(3,x2-x1);
+    svg+=`<rect class="tl-band" data-mi="${i}" x="${x1}" y="${topPad-4}" width="${w}" height="${rowH*2+gap+8}" rx="5" style="fill:oklch(0.78 0.12 165 / 0.16);stroke:oklch(0.78 0.12 165 / 0.55)" stroke-width="1"><title>★ Spotkanie w ${cityOf(m.city)} · ${fmtDur(m.dur)}</title></rect>`;
+    svg+=`<text x="${x1+w/2}" y="${topPad-8}" style="fill:oklch(0.86 0.1 165);pointer-events:none" font-size="11" font-weight="800" text-anchor="middle">★ ${m.city}</text>`;
+  });
   svg+=`</svg>`; $("#timeline").innerHTML=svg;
   const cities=[...new Set([...sa,...sb_].map(s=>s.city))];
   $("#tlLegend").innerHTML=cities.map(c=>`<span class="lg"><span class="sw" style="background:${colorFor(c)}"></span>${c} · ${cityOf(c)}</span>`).join("");
@@ -746,7 +682,7 @@ function renderAll(){
   const sMe=buildStays(me.rows,me.base,MEET_MONTH);
   const others=PEOPLE.filter(p=>p.id!==ME.id);
   $("#allTitle").textContent="Ranking załogi — z kim spotykasz się najczęściej";
-  if(!others.length){ $("#allList").innerHTML=`<div class="empty">Brak innych użytkowników. Dodaj konta (rejestracja) lub utwórz demo.</div>`; return; }
+  if(!others.length){ $("#allList").innerHTML=`<div class="empty">Brak innych użytkowników. Dodaj konta (rejestracja).</div>`; return; }
   const res=others.map(o=>{
     const so=buildStays(o.rows,o.base,MEET_MONTH);
     const {meetings,near}=findMeetings(sMe,so,thr);
@@ -762,11 +698,12 @@ function renderAll(){
       <div class="who">${esc(r.o.name)}<small>baza ${r.o.base} · ${cityOf(r.o.base)}</small></div>
       <div class="cities">${cityHtml}</div>
       <div class="nums">
-        <div class="b"><div class="v">${r.n}</div><div class="k">spotkań</div></div>
+        <div class="b"><div class="v" data-count="${r.n}">0</div><div class="k">spotkań</div></div>
         <div class="b"><div class="v alt">${r.n?fmtDur(r.totMin):'0 min'}</div><div class="k">razem</div></div>
       </div>
     </div>`;
   }).join("");
+  animateCounts($("#allList"));
   $$("#allList .ov-row").forEach(row=>row.addEventListener("click",()=>{
     // przełącz na widok pary: ja vs ta osoba
     MEET_MODE="pair";
