@@ -7,6 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="logo-icon.png">
+<link rel="apple-touch-icon" href="logo-icon.png">
 <link rel="stylesheet" href="styles.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -17,7 +19,7 @@
 <section id="auth">
   <div class="login-card">
     <div class="brand">
-      <div class="logo">✈️</div>
+      <div class="logo"><img src="logo-icon.png" alt="CrewMeet"></div>
       <div>
         <h1>CrewMeet</h1>
         <div class="sub">Gdzie i kiedy spotka się załoga</div>
@@ -51,7 +53,7 @@
 <!-- ====================== APP ====================== -->
 <div id="app" class="hidden">
   <header class="top">
-    <div class="brand"><div class="logo" style="width:32px;height:32px;border-radius:9px;font-size:16px">✈️</div><h1>CrewMeet</h1></div>
+    <div class="brand"><div class="logo" style="width:32px;height:32px;border-radius:9px;font-size:16px"><img src="logo-icon.png" alt="CrewMeet"></div><h1>CrewMeet</h1></div>
     <nav class="tabs" id="tabs">
       <button data-tab="profile">Profil</button>
       <button data-tab="roster">Grafik</button>
@@ -72,13 +74,21 @@
     <div class="grid2">
       <div class="card">
         <h3>Dane konta</h3>
-        <div style="display:flex;gap:14px;align-items:center;margin-bottom:16px">
-          <div class="avatar" id="pAv" style="width:54px;height:54px;font-size:22px">?</div>
+        <div style="display:flex;gap:16px;align-items:center;margin-bottom:16px">
+          <button type="button" class="avatar-edit" id="pAvBtn" title="Zmień zdjęcie profilowe" aria-label="Zmień zdjęcie profilowe">
+            <div class="avatar" id="pAv" style="width:64px;height:64px;font-size:24px">?</div>
+            <span class="avatar-cam">📷</span>
+          </button>
           <div>
             <div id="pName" style="font-size:18px;font-weight:700"></div>
             <div id="pEmailTxt" style="font-size:13px;color:var(--muted)"></div>
+            <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn ghost sm" id="pAvPick">Zmień zdjęcie</button>
+              <button type="button" class="btn ghost sm hidden" id="pAvDel">Usuń</button>
+            </div>
           </div>
         </div>
+        <input type="file" id="pAvInput" accept="image/*" class="hidden">
         <label class="fld">Imię i nazwisko</label>
         <input id="pName2" placeholder="Twoje imię i nazwisko">
       </div>

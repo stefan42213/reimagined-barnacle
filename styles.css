@@ -92,7 +92,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
   background:linear-gradient(90deg,var(--brand-a),var(--brand-b),transparent)}
 .brand{display:flex;align-items:center;gap:12px}
 .brand .logo{width:42px;height:42px;border-radius:12px;background:var(--grad);display:flex;align-items:center;
-  justify-content:center;font-size:21px;color:var(--ink);box-shadow:0 4px 14px oklch(0.66 0.16 258 / 0.3)}
+  justify-content:center;font-size:21px;color:var(--ink);box-shadow:0 4px 14px oklch(0.66 0.16 258 / 0.3);overflow:hidden}
+.brand .logo img{width:100%;height:100%;object-fit:cover;display:block}
 .brand h1{font-size:22px;margin:0;letter-spacing:-.02em;font-weight:700}
 .brand .sub{font-size:12px;color:var(--text-dim)}
 .authtabs{display:flex;gap:5px;margin:24px 0 18px;background:var(--inp);padding:4px;border-radius:var(--r-md);border:1px solid var(--line)}
@@ -139,6 +140,13 @@ p.lead{color:var(--text-dim);margin:0 0 26px;font-size:15px;max-width:680px;line
 /* PROFIL — avatar/dane */
 #pAv,#pName{font-family:var(--font)}
 #pEmailTxt{font-family:var(--mono);font-size:13px;color:var(--text-muted)}
+.avatar{background-size:cover;background-position:center}
+.avatar.has-img{color:transparent;background-image:var(--av,none)}
+.avatar-edit{position:relative;border:0;background:none;padding:0;cursor:pointer;border-radius:50%;line-height:0}
+.avatar-edit .avatar{border:2px solid var(--line-2);transition:filter .14s}
+.avatar-edit:hover .avatar{filter:brightness(.88)}
+.avatar-cam{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;
+  background:var(--card);border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-size:12px}
 
 /* tabela grafiku */
 .tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:var(--r-md)}

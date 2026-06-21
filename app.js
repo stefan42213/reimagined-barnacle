@@ -181,10 +181,10 @@ async function enterApp(session){
   CUR_UID=session.user.id;
   $("#auth").classList.add("hidden");
   $("#app").classList.remove("hidden");
-  ME = { id:session.user.id, email:session.user.email, name:session.user.email, base:"POZ" };
+  ME = { id:session.user.id, email:session.user.email, name:session.user.email, base:"POZ", avatar:null };
   await loadProfile();
   $("#whoEmail").textContent=ME.email;
-  $("#whoAv").textContent=initials(ME.name||ME.email)||"·";
+  setAvatar($("#whoAv"), ME.avatar, ME.name||ME.email);
   renderProfile();
   MONTH=$("#rMonth").value||"2026-07";
   await loadRoster();
@@ -194,7 +194,7 @@ async function enterApp(session){
 async function loadProfile(){
   const {data,error}=await sb.from("profiles").select("*").eq("id",ME.id).maybeSingle();
   if(error){ console.warn(error); }
-  if(data){ ME.name=data.full_name||ME.email; ME.base=data.base||"POZ"; }
+  if(data){ ME.name=data.full_name||ME.email; ME.base=data.base||"POZ"; ME.avatar=data.avatar_url||null; }
   else { await sb.from("profiles").upsert({id:ME.id, email:ME.email, full_name:ME.email}); ME.name=ME.email; ME.base="POZ"; }
 }
 
@@ -212,7 +212,8 @@ $$("#tabs button").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset
    PROFIL
    ===================================================================== */
 function renderProfile(){
-  $("#pAv").textContent=initials(ME.name||ME.email)||"·";
+  setAvatar($("#pAv"), ME.avatar, ME.name||ME.email);
+  $("#pAvDel").classList.toggle("hidden", !ME.avatar);
   $("#pName").textContent=ME.name||ME.email;
   $("#pEmailTxt").textContent=ME.email;
   $("#pName2").value = (ME.name && ME.name!==ME.email) ? ME.name : "";
@@ -223,15 +224,78 @@ function renderProfile(){
     if(b===ME.base) o.selected=true; sel.appendChild(o);
   });
 }
+
+/* ustaw awatar jako zdjęcie (data URL) albo inicjały */
+function setAvatar(el, url, name){
+  if(!el) return;
+  if(url){
+    el.style.backgroundImage=`url("${url}")`;
+    el.style.backgroundSize="cover";
+    el.style.backgroundPosition="center";
+    el.textContent="";
+    el.classList.add("has-img");
+  } else {
+    el.style.backgroundImage="";
+    el.textContent=initials(name)||"·";
+    el.classList.remove("has-img");
+  }
+}
+
+async function persistProfile(){
+  return sb.from("profiles").upsert({id:ME.id, email:ME.email, full_name:ME.name,
+    base:ME.base, avatar_url:ME.avatar, updated_at:new Date().toISOString()});
+}
+
+/* przeskaluj i przytnij obraz do kwadratu -> mały JPEG (data URL) */
+function resizeImage(file, size, quality){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file), img=new Image();
+    img.onload=()=>{
+      URL.revokeObjectURL(url);
+      const s=Math.min(img.width,img.height), sx=(img.width-s)/2, sy=(img.height-s)/2;
+      const cv=document.createElement("canvas"); cv.width=cv.height=size;
+      cv.getContext("2d").drawImage(img, sx, sy, s, s, 0, 0, size, size);
+      try{ resolve(cv.toDataURL("image/jpeg", quality)); }catch(err){ reject(err); }
+    };
+    img.onerror=()=>{ URL.revokeObjectURL(url); reject(new Error("nieprawidłowy obraz")); };
+    img.src=url;
+  });
+}
+
+$("#pAvBtn").addEventListener("click",()=>$("#pAvInput").click());
+$("#pAvPick").addEventListener("click",()=>$("#pAvInput").click());
+$("#pAvInput").addEventListener("change", async e=>{
+  const f=e.target.files[0]; e.target.value="";
+  if(!f) return;
+  if(!/^image\//.test(f.type)){ alert("Wybierz plik graficzny (np. JPG lub PNG)."); return; }
+  let dataUrl;
+  try{ dataUrl=await resizeImage(f, 256, 0.85); }
+  catch(err){ alert("Nie udało się przetworzyć obrazu: "+err.message); return; }
+  ME.avatar=dataUrl;
+  setAvatar($("#pAv"), ME.avatar, ME.name);
+  setAvatar($("#whoAv"), ME.avatar, ME.name);
+  $("#pAvDel").classList.remove("hidden");
+  const {error}=await persistProfile();
+  if(error) alert("Zdjęcie ustawione, ale zapis do bazy się nie powiódł:\n"+error.message+
+    "\n\nUpewnij się, że w tabeli „profiles” istnieje kolumna avatar_url (typ text).");
+});
+$("#pAvDel").addEventListener("click", async ()=>{
+  ME.avatar=null;
+  setAvatar($("#pAv"), null, ME.name);
+  setAvatar($("#whoAv"), null, ME.name);
+  $("#pAvDel").classList.add("hidden");
+  const {error}=await persistProfile();
+  if(error) alert("Błąd zapisu: "+error.message);
+});
 $("#pSave").addEventListener("click", async ()=>{
   ME.base=$("#pBase").value;
   const nm=$("#pName2").value.trim();
   ME.name = nm || ME.email;
-  const {error}=await sb.from("profiles").upsert({id:ME.id, email:ME.email, full_name:ME.name, base:ME.base, updated_at:new Date().toISOString()});
+  const {error}=await persistProfile();
   if(error){ alert("Błąd zapisu profilu: "+error.message); return; }
-  $("#whoAv").textContent=initials(ME.name)||"·";
+  setAvatar($("#whoAv"), ME.avatar, ME.name);
   renderProfile();
-  const t=$("#pSaved"); t.classList.remove("hidden"); setTimeout(()=>t.classList.add("hidden"),1500);
+  flash("#pSaved");
 });
 
 /* =====================================================================
